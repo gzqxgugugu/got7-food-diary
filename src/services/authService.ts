@@ -1,8 +1,9 @@
 import * as SecureStore from 'expo-secure-store';
-import { FoodRecord } from '../types';
 
+// 登录仅用于「标识是谁记录的」，不做账号隔离。
+// 所有美食记录对全员可见（云端为公共表），昵称只作为 createdBy 写入每条记录。
 export interface Account {
-  email: string;
+  nickname: string;
   provider: 'local' | 'supabase';
 }
 
@@ -30,9 +31,10 @@ export async function isLoggedIn(): Promise<boolean> {
   return (await getAccount()) !== null;
 }
 
-// 本地模式登录（无后端时也可使用，记录保存在本机）
-export async function loginLocal(email: string): Promise<Account> {
-  const account: Account = { email, provider: 'local' };
+// 设置/修改昵称（本地持久化）。nickname 为空时回退为「匿名吃货」
+export async function setNickname(nickname: string, provider: 'local' | 'supabase' = 'local'): Promise<Account> {
+  const name = nickname.trim() || '匿名吃货';
+  const account: Account = { nickname: name, provider };
   await setAccount(account);
   return account;
 }
@@ -47,3 +49,6 @@ export interface CloudPort {
   push(records: FoodRecord[]): Promise<void>;
   pull(): Promise<FoodRecord[]>;
 }
+
+// 延迟类型避免循环依赖
+import type { FoodRecord } from '../types';

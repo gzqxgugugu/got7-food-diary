@@ -13,6 +13,7 @@ export interface FoodRecord {
   review: string;
   note: string;
   eatenAt: string; // 'YYYY-MM-DD'
+  createdBy: string; // 记录人昵称（仅用于标识，不做账号隔离；所有记录对全员可见）
   createdAt: number;
   updatedAt: number;
   syncStatus: 'local' | 'synced' | 'pending';

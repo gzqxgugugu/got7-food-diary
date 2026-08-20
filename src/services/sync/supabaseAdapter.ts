@@ -17,6 +17,7 @@ interface Row {
   review: string | null;
   note: string | null;
   eaten_at: string | null;
+  created_by: string | null;
   created_at: number;
   updated_at: number;
   sync_status: string;
@@ -37,6 +38,7 @@ function toRow(r: FoodRecord): Row {
     review: r.review || '',
     note: r.note || '',
     eaten_at: r.eatenAt || '',
+    created_by: r.createdBy || '',
     created_at: r.createdAt,
     updated_at: r.updatedAt,
     sync_status: r.syncStatus,
@@ -58,6 +60,7 @@ function fromRow(r: Row): FoodRecord {
     review: r.review || '',
     note: r.note || '',
     eatenAt: r.eaten_at || '',
+    createdBy: r.created_by || '',
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     syncStatus: (r.sync_status as FoodRecord['syncStatus']) || 'synced',

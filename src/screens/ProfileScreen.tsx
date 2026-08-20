@@ -84,15 +84,15 @@ export function ProfileScreen() {
           <View style={styles.accountInfo}>
             {account ? (
               <>
-                <Text style={styles.accountName}>{account.email}</Text>
+                <Text style={styles.accountName}>{account.nickname}</Text>
                 <Text style={styles.accountSub}>
-                  {account.provider === 'supabase' ? '云端账号 · 已登录' : '本地账号 · 已登录'}
+                  {account.provider === 'supabase' ? '云端共享 · 已同步昵称' : '本地 · 已设置昵称'}
                 </Text>
               </>
             ) : (
               <>
-                <Text style={styles.accountName}>未登录</Text>
-                <Text style={styles.accountSub}>点击登录以开启云端同步</Text>
+                <Text style={styles.accountName}>未设置昵称</Text>
+                <Text style={styles.accountSub}>点击设置昵称（仅用于标注记录人）</Text>
               </>
             )}
           </View>

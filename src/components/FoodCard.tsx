@@ -47,6 +47,11 @@ export function FoodCard({
             {record.shopName}
           </Text>
         ) : null}
+        {record.createdBy ? (
+          <Text style={styles.creator} numberOfLines={1}>
+            @{record.createdBy}
+          </Text>
+        ) : null}
         <View style={styles.metaRow}>
           <RatingStars value={record.stars} size={14} />
           <Text style={styles.date}>{formatDate(record.eatenAt)}</Text>
@@ -101,6 +106,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 5, justifyContent: 'center' },
   name: { fontSize: 16, fontWeight: '800', color: colors.text },
   shop: { fontSize: 13, color: colors.textSecondary },
+  creator: { fontSize: 12, color: colors.primaryDark, fontWeight: '600' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   date: { fontSize: 12, color: colors.textSecondary },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },

@@ -15,6 +15,7 @@
     ],
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "1",
       "bundleIdentifier": "com.got7.fooddiary",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "用于选择美食照片记录",
@@ -24,6 +25,7 @@
     },
     "android": {
       "package": "com.got7.fooddiary",
+      "versionCode": 1,
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
@@ -35,18 +37,11 @@
       },
       "icon": "./assets/icon.png"
     },
-    "plugins": [
-      [
-        "react-native-image-picker",
-        {
-          "photosPermission": "用于选择美食照片记录",
-          "cameraPermission": "用于拍摄美食照片记录"
-        }
-      ]
-    ],
+    "plugins": [],
     "extra": {
       "supabaseUrl": "YOUR_SUPABASE_URL",
       "supabaseAnonKey": "YOUR_SUPABASE_ANON_KEY",
+      "updateCheckUrl": "https://example.com/got7food-update.json",
       "eas": {
         "projectId": "dd02e899-2b0f-4b60-a8e2-d5123498dcd4"
       }

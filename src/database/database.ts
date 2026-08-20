@@ -22,6 +22,7 @@ export async function getDB(): Promise<SQLite.SQLiteDatabase> {
       review TEXT,
       note TEXT,
       eatenAt TEXT,
+      createdBy TEXT,
       createdAt INTEGER NOT NULL,
       updatedAt INTEGER NOT NULL,
       syncStatus TEXT NOT NULL,
@@ -46,6 +47,7 @@ interface Row {
   review: string | null;
   note: string | null;
   eatenAt: string | null;
+  createdBy: string | null;
   createdAt: number;
   updatedAt: number;
   syncStatus: string;
@@ -66,6 +68,7 @@ function rowToRecord(r: Row): FoodRecord {
     review: r.review || '',
     note: r.note || '',
     eatenAt: r.eatenAt || '',
+    createdBy: r.createdBy || '',
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     syncStatus: r.syncStatus as FoodRecord['syncStatus'],
@@ -87,6 +90,7 @@ function recordToRow(r: FoodRecord): Row {
     review: r.review || '',
     note: r.note || '',
     eatenAt: r.eatenAt || '',
+    createdBy: r.createdBy || '',
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     syncStatus: r.syncStatus,
@@ -99,12 +103,12 @@ export async function insertRecord(r: FoodRecord): Promise<void> {
   const row = recordToRow(r);
   await database.runAsync(
     `INSERT INTO records
-      (id,name,stars,ratingLevel,categories,images,shopName,shopAddress,product,review,note,eatenAt,createdAt,updatedAt,syncStatus,deletedAt)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      (id,name,stars,ratingLevel,categories,images,shopName,shopAddress,product,review,note,eatenAt,createdBy,createdAt,updatedAt,syncStatus,deletedAt)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       row.id, row.name, row.stars, row.ratingLevel, row.categories, row.images,
       row.shopName, row.shopAddress, row.product, row.review, row.note, row.eatenAt,
-      row.createdAt, row.updatedAt, row.syncStatus, row.deletedAt,
+      row.createdBy, row.createdAt, row.updatedAt, row.syncStatus, row.deletedAt,
     ]
   );
 }
@@ -114,12 +118,12 @@ export async function updateRecord(r: FoodRecord): Promise<void> {
   const row = recordToRow(r);
   await database.runAsync(
     `UPDATE records SET
-      name=?,stars=?,ratingLevel=?,categories=?,images=?,shopName=?,shopAddress=?,product=?,review=?,note=?,eatenAt=?,updatedAt=?,syncStatus=?,deletedAt=?
+      name=?,stars=?,ratingLevel=?,categories=?,images=?,shopName=?,shopAddress=?,product=?,review=?,note=?,eatenAt=?,createdBy=?,updatedAt=?,syncStatus=?,deletedAt=?
      WHERE id=?`,
     [
       row.name, row.stars, row.ratingLevel, row.categories, row.images,
       row.shopName, row.shopAddress, row.product, row.review, row.note, row.eatenAt,
-      row.updatedAt, row.syncStatus, row.deletedAt, row.id,
+      row.createdBy, row.updatedAt, row.syncStatus, row.deletedAt, row.id,
     ]
   );
 }
@@ -194,12 +198,12 @@ export async function mergeRecords(remote: FoodRecord[]): Promise<void> {
       if (!existing || r.updatedAt > existing.updatedAt) {
         await database.runAsync(
           `INSERT OR REPLACE INTO records
-            (id,name,stars,ratingLevel,categories,images,shopName,shopAddress,product,review,note,eatenAt,createdAt,updatedAt,syncStatus,deletedAt)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+            (id,name,stars,ratingLevel,categories,images,shopName,shopAddress,product,review,note,eatenAt,createdBy,createdAt,updatedAt,syncStatus,deletedAt)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           [
             r.id, r.name, r.stars, r.ratingLevel, encodeCategories(r.categories),
             encodeImages(r.images), r.shopName, r.shopAddress, r.product, r.review,
-            r.note, r.eatenAt, r.createdAt, r.updatedAt, 'synced', r.deletedAt ?? null,
+            r.note, r.eatenAt, r.createdBy || '', r.createdAt, r.updatedAt, 'synced', r.deletedAt ?? null,
           ]
         );
       } else {

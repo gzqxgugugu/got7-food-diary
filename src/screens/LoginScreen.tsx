@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,8 +16,8 @@ import { Icon } from '../components/Icon';
 import { BirdMark } from '../theme/Got7Logo';
 import { useToast } from '../context/ToastContext';
 import { useAppData } from '../context/AppDataContext';
-import { loginLocal, Account, setAccount } from '../services/authService';
-import { supabaseConfigured, getSupabaseClient } from '../services/sync/supabaseAdapter';
+import { getAccount, setNickname } from '../services/authService';
+import { supabaseConfigured } from '../services/sync/supabaseAdapter';
 import { useNavigation } from '@react-navigation/native';
 
 export function LoginScreen() {
@@ -26,45 +26,28 @@ export function LoginScreen() {
   const { syncNow, refresh } = useAppData();
   const insets = useSafeAreaInsets();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [nickname, setNicknameState] = useState('');
   const [busy, setBusy] = useState(false);
   const useCloud = supabaseConfigured();
 
+  useEffect(() => {
+    (async () => {
+      const acc = await getAccount();
+      if (acc) setNicknameState(acc.nickname);
+    })();
+  }, []);
+
   const submit = async () => {
     if (busy) return;
-    if (!email.trim() || !password) {
-      toast.show('请输入邮箱和密码', 'error');
-      return;
-    }
     setBusy(true);
     try {
-      if (useCloud) {
-        const client = getSupabaseClient();
-        if (!client) throw new Error('Supabase 未配置');
-        let { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-        if (error && /Invalid login credentials/i.test(error.message)) {
-          // 自动注册
-          const signUp = await client.auth.signUp({ email: email.trim(), password });
-          if (signUp.error) throw signUp.error;
-          const signIn2 = await client.auth.signInWithPassword({ email: email.trim(), password });
-          if (signIn2.error) throw signIn2.error;
-        } else if (error) {
-          throw error;
-        }
-        const account: Account = { email: email.trim(), provider: 'supabase' };
-        await setAccount(account);
-        toast.show('登录成功', 'success');
-      } else {
-        const account = await loginLocal(email.trim());
-        toast.show('已登录（本地模式）', 'success');
-        void account;
-      }
+      const account = await setNickname(nickname, useCloud ? 'supabase' : 'local');
+      toast.show('昵称已保存：' + account.nickname, 'success');
       await refresh();
       await syncNow();
       nav.goBack();
     } catch (e) {
-      toast.show('登录失败：' + (e as Error).message, 'error');
+      toast.show('保存失败：' + (e as Error).message, 'error');
     } finally {
       setBusy(false);
     }
@@ -72,7 +55,7 @@ export function LoginScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="账号登录" showBack />
+      <ScreenHeader title="设置昵称" showBack />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -82,31 +65,22 @@ export function LoginScreen() {
             <View style={styles.heroMark}>
               <BirdMark size={44} color={colors.primary} />
             </View>
-            <Text style={styles.heroTitle}>欢迎回来 🐤</Text>
+            <Text style={styles.heroTitle}>给自己起个名 🐤</Text>
             <Text style={styles.heroSub}>
-              {useCloud ? '登录云端账号，换手机也能拉回全部美食记录' : '本地模式：记录保存在本机，可开启本地备份'}
+              昵称只用来标注「是谁记录的」，所有美食记录对全员可见，不参与账号隔离。
             </Text>
           </View>
 
           <View style={styles.form}>
-            <Text style={styles.label}>邮箱</Text>
+            <Text style={styles.label}>昵称</Text>
             <TextInput
               style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="you@example.com"
+              value={nickname}
+              onChangeText={setNicknameState}
+              placeholder="例如：小七 / 阿 J"
               placeholderTextColor={colors.textSecondary}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <Text style={styles.label}>密码</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="至少 6 位"
-              placeholderTextColor={colors.textSecondary}
-              secureTextEntry
+              maxLength={20}
+              autoFocus
             />
             <TouchableOpacity
               style={[styles.submit, busy && styles.submitDisabled]}
@@ -114,7 +88,7 @@ export function LoginScreen() {
               disabled={busy}
               activeOpacity={0.85}
             >
-              <Text style={styles.submitText}>{busy ? '处理中…' : '登录 / 注册'}</Text>
+              <Text style={styles.submitText}>{busy ? '保存中…' : '保存昵称'}</Text>
             </TouchableOpacity>
           </View>
 
@@ -122,10 +96,15 @@ export function LoginScreen() {
             <View style={styles.tip}>
               <Icon name="bird" size={16} color={colors.primary} />
               <Text style={styles.tipText}>
-                未配置云端：在 app.json 的 extra 填入 Supabase 地址即可开启跨设备同步
+                尚未配置云端共享：在 app.json 的 extra 填入 Supabase 地址后，记录即可跨设备全员可见。
               </Text>
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.tip}>
+              <Icon name="sync" size={16} color={colors.primary} />
+              <Text style={styles.tipText}>已开启云端共享：你记录的美食会与大家实时同步。</Text>
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

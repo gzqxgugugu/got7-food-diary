@@ -22,6 +22,7 @@ import {
   setAutoSync as persistAutoSync,
   setLastSyncAt,
 } from '../services/settingsService';
+import { getAccount } from '../services/authService';
 import { useToast } from './ToastContext';
 
 export interface RecordInput {
@@ -113,6 +114,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const addRecord = useCallback(
     async (input: RecordInput): Promise<FoodRecord> => {
       const now = Date.now();
+      const acc = await getAccount();
+      const creator = acc?.nickname || '匿名吃货';
       const rec: FoodRecord = {
         id: uid(),
         name: input.name.trim(),
@@ -126,6 +129,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         review: input.review,
         note: input.note,
         eatenAt: input.eatenAt,
+        createdBy: creator,
         createdAt: now,
         updatedAt: now,
         syncStatus: 'pending',

@@ -125,6 +125,10 @@ export function DetailScreen() {
           </View>
         ) : null}
 
+        {record.createdBy ? (
+          <InfoRow icon="user" label="记录人" value={`@${record.createdBy}`} />
+        ) : null}
+
         <InfoRow icon="tag" label="店铺" value={record.shopName} />
         <InfoRow icon="tag" label="地址" value={record.shopAddress} />
         <InfoRow icon="star" label="产品" value={record.product} />

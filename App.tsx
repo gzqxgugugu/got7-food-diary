@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ToastProvider } from './src/context/ToastContext';
 import { AppDataProvider } from './src/context/AppDataContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { InAppUpdate } from './src/components/InAppUpdate';
 import { colors } from './src/theme/theme';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
               <StatusBar style="dark" backgroundColor={colors.background} />
               <AppNavigator />
             </NavigationContainer>
+            <InAppUpdate />
           </AppDataProvider>
         </ToastProvider>
       </SafeAreaProvider>
