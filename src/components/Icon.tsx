@@ -160,7 +160,7 @@ export function Icon({
   strokeWidth?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" color={color}>
       <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
         {paths[name]}
       </G>

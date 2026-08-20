@@ -2,16 +2,26 @@ import React from 'react';
 import {
   Alert,
   Image,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import {
+  launchCamera,
+  launchImageLibrary,
+  ImagePickerResponse,
+} from 'react-native-image-picker';
 import { colors, radius } from '../theme/theme';
 import { Icon } from './Icon';
 import { processImage } from '../services/imageService';
 import { useToast } from '../context/ToastContext';
+
+function pickImageResponse(response: ImagePickerResponse): string[] {
+  if (response.didCancel || response.errorCode || !response.assets) return [];
+  return response.assets.map((a) => a.uri).filter((u): u is string => !!u);
+}
 
 export function PhotoPicker({
   images,
@@ -27,37 +37,59 @@ export function PhotoPicker({
     onChange([...images, ...processed]);
   };
 
-  const takePhoto = async () => {
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      Alert.alert('需要相机权限', '请在系统设置中允许使用相机拍摄美食照片');
-      return;
-    }
-    const res = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.85,
-      allowsEditing: false,
-    });
-    if (!res.canceled && res.assets.length) {
-      await addImages([res.assets[0].uri]);
-    }
+  const takePhoto = () => {
+    launchCamera(
+      {
+        mediaType: 'photo',
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.9,
+        saveToPhotos: false,
+        includeBase64: false,
+      },
+      async (response) => {
+        if (response.errorCode) {
+          if (response.errorCode === 'permission') {
+            Alert.alert(
+              '需要相机权限',
+              Platform.OS === 'ios'
+                ? '请在系统设置中允许使用相机'
+                : '请在系统设置中允许使用相机拍摄美食照片'
+            );
+          } else {
+            toast.show('相机调用失败：' + (response.errorMessage || response.errorCode), 'error');
+          }
+          return;
+        }
+        const uris = pickImageResponse(response);
+        if (uris.length) await addImages(uris);
+      }
+    );
   };
 
-  const pickLibrary = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      Alert.alert('需要相册权限', '请在系统设置中允许访问相册');
-      return;
-    }
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.85,
-      allowsMultipleSelection: true,
-      selectionLimit: 9,
-    });
-    if (!res.canceled && res.assets.length) {
-      await addImages(res.assets.map((a) => a.uri));
-    }
+  const pickLibrary = () => {
+    launchImageLibrary(
+      {
+        mediaType: 'photo',
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.9,
+        selectionLimit: 9 - images.length,
+        includeBase64: false,
+      },
+      async (response) => {
+        if (response.errorCode) {
+          if (response.errorCode === 'permission') {
+            Alert.alert('需要相册权限', '请在系统设置中允许访问相册');
+          } else {
+            toast.show('相册调用失败：' + (response.errorMessage || response.errorCode), 'error');
+          }
+          return;
+        }
+        const uris = pickImageResponse(response);
+        if (uris.length) await addImages(uris);
+      }
+    );
   };
 
   const remove = (uri: string) => {

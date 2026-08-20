@@ -10,7 +10,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#7CB342"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.got7.fooddiary",
@@ -22,20 +24,33 @@
     },
     "android": {
       "package": "com.got7.fooddiary",
-      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"],
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#7CB342",
         "foregroundImage": "./assets/icon.png"
       },
       "icon": "./assets/icon.png"
     },
-    "plugins": ["expo-sqlite"],
+    "plugins": [
+      [
+        "react-native-image-picker",
+        {
+          "photosPermission": "用于选择美食照片记录",
+          "cameraPermission": "用于拍摄美食照片记录"
+        }
+      ]
+    ],
     "extra": {
       "supabaseUrl": "YOUR_SUPABASE_URL",
       "supabaseAnonKey": "YOUR_SUPABASE_ANON_KEY",
       "eas": {
-        "projectId": "00000000-0000-0000-0000-000000000000"
+        "projectId": "dd02e899-2b0f-4b60-a8e2-d5123498dcd4"
       }
-    }
+    },
+    "owner": "lljgugugu"
   }
 }
