@@ -13,7 +13,6 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, radius, ratingMeta } from '../theme/theme';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { FoodCard } from '../components/FoodCard';
-import { Chip } from '../components/CategoryChips';
 import { Icon } from '../components/Icon';
 import { LoadingCard } from '../components/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -99,7 +98,7 @@ export function HomeScreen() {
         contentContainerStyle={styles.filterRow}
       >
         {FILTERS.map((f) => (
-          <Chip
+          <FilterPill
             key={f.key}
             label={f.label}
             color={f.color}
@@ -184,8 +183,25 @@ const styles = StyleSheet.create({
   sortBtnActive: { backgroundColor: '#fff' },
   sortText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary },
   sortTextActive: { color: colors.primaryDark },
-  filterRow: { gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
   list: { paddingHorizontal: 14, paddingTop: 6, gap: 12 },
+  filterPill: {
+    minWidth: 68,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterPillText: { fontSize: 13.5, fontWeight: '700' },
   fab: {
     position: 'absolute',
     right: 18,
@@ -202,3 +218,32 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
 });
+
+function FilterPill({
+  label,
+  active,
+  onPress,
+  color,
+}: {
+  label: string;
+  active?: boolean;
+  onPress?: () => void;
+  color?: string;
+}) {
+  const accent = color || colors.primary;
+  return (
+    <TouchableOpacity
+      style={[
+        styles.filterPill,
+        {
+          backgroundColor: active ? accent : '#fff',
+          borderColor: active ? accent : colors.border,
+        },
+      ]}
+      onPress={onPress}
+      activeOpacity={0.75}
+    >
+      <Text style={[styles.filterPillText, { color: active ? '#fff' : colors.text }]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}

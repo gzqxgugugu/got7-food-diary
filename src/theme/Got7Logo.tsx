@@ -1,7 +1,7 @@
 import React from 'react';
-import Svg, { Path, Circle, G } from 'react-native-svg';
+import Svg, { Path, Circle, G, Ellipse } from 'react-native-svg';
 
-// GOT7 主题简约线条鸟宝宝（아기새）符号 —— 原创线条插画，非官方素材
+// GOT7 主题简约圆润鸟宝宝（아기새）符号 —— 原创线条插画，非官方素材
 export function BirdMark({
   size = 28,
   color = '#7CB342',
@@ -11,22 +11,35 @@ export function BirdMark({
 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-      {/* 身体 */}
+      {/* 头顶小羽毛 */}
       <Path
-        d="M20 40c-8 0-13-6-13-14 0-9 7-15 16-15 7 0 12 4 15 10 3-1 7-1 9 2 2 3 0 7-4 8-2 5-7 9-15 9z"
-        stroke={color}
-        strokeWidth={3}
-        strokeLinejoin="round"
+        d="M32 6c-3 2-4 6-3 9 2-2 5-2 6-1 1-3-1-7-3-8z"
+        fill={color}
+      />
+      {/* 身体+头 合并轮廓 */}
+      <Path
+        d="M12 42c0-12 9-22 20-22s20 10 20 22c0 9-7 14-20 14s-20-5-20-14z"
+        fill={color}
+      />
+      {/* 肚皮高亮 */}
+      <Ellipse cx={32} cy={48} rx={12} ry={7} fill="rgba(255,255,255,0.25)" />
+      {/* 眼睛 */}
+      <Circle cx={25} cy={28} r={4.5} fill="#fff" />
+      <Circle cx={25} cy={28} r={2} fill={color} />
+      <Circle cx={39} cy={28} r={4.5} fill="#fff" />
+      <Circle cx={39} cy={28} r={2} fill={color} />
+      {/* 喙 */}
+      <Path d="M30 34l2 4 2-4h-4z" fill="#F9A825" />
+      {/* 翅膀 */}
+      <Path
+        d="M14 40c2 5 8 8 18 8s16-3 18-8"
+        stroke="rgba(255,255,255,0.4)"
+        strokeWidth={2.5}
+        strokeLinecap="round"
         fill="none"
       />
-      {/* 头 */}
-      <Circle cx={36} cy={22} r={11} stroke={color} strokeWidth={3} fill="none" />
-      {/*  beak */}
-      <Path d="M47 20l9-3-7 7z" fill={color} />
-      {/* 眼睛 */}
-      <Circle cx={38} cy={19} r={2.4} fill={color} />
-      {/* 小翅膀线条 */}
-      <Path d="M24 36c4 3 9 4 14 3" stroke={color} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+      {/* 小脚 */}
+      <Path d="M26 56v5M38 56v5" stroke={color} strokeWidth={2.5} strokeLinecap="round" />
     </Svg>
   );
 }

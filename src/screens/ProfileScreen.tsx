@@ -20,7 +20,7 @@ import { clearLocalDatabase } from '../database/database';
 import { clearAllImages } from '../services/imageService';
 import { exportCSV, shareCSV } from '../services/csvService';
 import { formatDateTime } from '../utils/format';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 export function ProfileScreen() {
   const { records, refresh, syncState } = useAppData();
@@ -32,9 +32,17 @@ export function ProfileScreen() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [about, setAbout] = useState(false);
 
-  useEffect(() => {
-    (async () => setAccount(await getAccount()))();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      getAccount().then((acc) => {
+        if (active) setAccount(acc);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   const handleLogout = async () => {
     await logout();
