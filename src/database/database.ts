@@ -31,7 +31,22 @@ export async function getDB(): Promise<SQLite.SQLiteDatabase> {
     CREATE INDEX IF NOT EXISTS idx_records_updatedAt ON records(updatedAt);
     CREATE INDEX IF NOT EXISTS idx_records_ratingLevel ON records(ratingLevel);
   `);
+
+  // 兼容旧版数据库：自动补缺失的列
+  await ensureColumn('createdBy', 'TEXT');
+
   return db;
+}
+
+async function ensureColumn(column: string, type: string): Promise<void> {
+  const database = await SQLite.openDatabaseAsync('got7food.db');
+  const rows = await database.getAllAsync<{ name: string }>(
+    `PRAGMA table_info(records);`
+  );
+  const exists = rows.some((r) => r.name === column);
+  if (!exists) {
+    await database.execAsync(`ALTER TABLE records ADD COLUMN ${column} ${type};`);
+  }
 }
 
 interface Row {
