@@ -1,7 +1,7 @@
 {
   "version": "1.0.1",
   "versionCode": 2,
-  "apkUrl": "https://your-cn-host.com/got7-food-diary-1.0.1.apk",
+  "apkUrl": "https://expo.dev/artifacts/eas/8hB8wOGm2R4Rm23utyKONsxEfPZNrARssRWpQvUZE2Q.apk",
   "notes": "本次更新：修复相机调用与星级显示，新增「全员可见 + 记录人昵称」，以及 App 内一键更新。",
   "force": false
 }
