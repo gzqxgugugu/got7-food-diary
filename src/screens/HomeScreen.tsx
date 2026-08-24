@@ -60,53 +60,55 @@ export function HomeScreen() {
     <View style={styles.screen}>
       <ScreenHeader title="GOT7食记" subtitle={`已记录 ${records.length} 份美食`} />
 
-      <View style={styles.controls}>
-        <View style={styles.searchBox}>
-          <Icon name="search" size={18} color={colors.textSecondary} />
-          <TextInput
-            style={styles.searchInput}
-            value={search}
-            onChangeText={setSearch}
-            placeholder="搜索食物名 / 店铺名"
-            placeholderTextColor={colors.textSecondary}
-          />
-          {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Icon name="close" size={16} color={colors.textSecondary} strokeWidth={3} />
+      <View style={styles.panel}>
+        <View style={styles.controls}>
+          <View style={styles.searchBox}>
+            <Icon name="search" size={18} color={colors.textSecondary} />
+            <TextInput
+              style={styles.searchInput}
+              value={search}
+              onChangeText={setSearch}
+              placeholder="搜索食物名 / 店铺名"
+              placeholderTextColor={colors.textSecondary}
+            />
+            {search ? (
+              <TouchableOpacity onPress={() => setSearch('')}>
+                <Icon name="close" size={16} color={colors.textSecondary} strokeWidth={3} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <View style={styles.sortToggle}>
+            <TouchableOpacity
+              style={[styles.sortBtn, sort === 'recent' && styles.sortBtnActive]}
+              onPress={() => setSort('recent')}
+            >
+              <Text style={[styles.sortText, sort === 'recent' && styles.sortTextActive]}>最新</Text>
             </TouchableOpacity>
-          ) : null}
+            <TouchableOpacity
+              style={[styles.sortBtn, sort === 'rating' && styles.sortBtnActive]}
+              onPress={() => setSort('rating')}
+            >
+              <Text style={[styles.sortText, sort === 'rating' && styles.sortTextActive]}>星级</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.sortToggle}>
-          <TouchableOpacity
-            style={[styles.sortBtn, sort === 'recent' && styles.sortBtnActive]}
-            onPress={() => setSort('recent')}
-          >
-            <Text style={[styles.sortText, sort === 'recent' && styles.sortTextActive]}>最新</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.sortBtn, sort === 'rating' && styles.sortBtnActive]}
-            onPress={() => setSort('rating')}
-          >
-            <Text style={[styles.sortText, sort === 'rating' && styles.sortTextActive]}>星级</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
-      >
-        {FILTERS.map((f) => (
-          <FilterPill
-            key={f.key}
-            label={f.label}
-            color={f.color}
-            active={filter === f.key}
-            onPress={() => setFilter(f.key)}
-          />
-        ))}
-      </ScrollView>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          {FILTERS.map((f) => (
+            <FilterPill
+              key={f.key}
+              label={f.label}
+              color={f.color}
+              active={filter === f.key}
+              onPress={() => setFilter(f.key)}
+            />
+          ))}
+        </ScrollView>
+      </View>
 
       {loading ? (
         <LoadingCard text="正在加载你的美食记录…" />
@@ -152,21 +154,28 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  panel: {
+    backgroundColor: '#fff',
+    borderRadius: radius.lg,
+    marginHorizontal: 14,
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 10,
+    borderWidth: 1,
+    borderColor: colors.divider,
+  },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 14,
-    paddingTop: 10,
   },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.background,
     borderRadius: radius.pill,
     paddingHorizontal: 14,
     paddingVertical: 9,
@@ -187,10 +196,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: 2,
   },
-  list: { paddingHorizontal: 14, paddingTop: 6, gap: 12 },
+  list: { paddingHorizontal: 14, paddingTop: 10, gap: 12 },
   filterPill: {
     minWidth: 68,
     paddingHorizontal: 14,

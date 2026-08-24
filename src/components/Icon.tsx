@@ -159,10 +159,16 @@ export function Icon({
   color?: string;
   strokeWidth?: number;
 }) {
+  const node = paths[name];
+  // star-filled 依赖填充色；直接用传入的 color 避免 currentColor 在部分设备上失效变黑
+  const rendered =
+    name === 'star-filled'
+      ? React.cloneElement(node as React.ReactElement, { fill: color, stroke: 'none' })
+      : node;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" color={color}>
       <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-        {paths[name]}
+        {rendered}
       </G>
     </Svg>
   );
