@@ -1,7 +1,7 @@
 {
   "version": "1.0.2",
   "versionCode": 3,
-  "apkUrl": "https://expo.dev/artifacts/eas/PLACEHOLDER-1.0.2.apk",
+  "apkUrl": "https://expo.dev/artifacts/eas/nHifwzsYil-dSTZ55GFG0MIM8Gn5hQ2IlkBb5ETg8aI.apk",
   "notes": "本次更新：优化首页搜索筛选区域布局；修复星级从高改低时变黑的问题。",
   "force": false
 }
