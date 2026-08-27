@@ -12,3 +12,5 @@ web-build/
 # keep source, ignore native generated
 ios/
 android/
+# Netlify APK 分发：APK 本体不入库，仅保留 netlify.toml / update.json
+apk-dist/*.apk
