@@ -2,7 +2,7 @@
   "expo": {
     "name": "GOT7食记",
     "slug": "got7-food-diary",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "scheme": "got7food",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "3",
+      "buildNumber": "4",
       "bundleIdentifier": "com.got7.fooddiary",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "用于选择美食照片记录",
@@ -25,7 +25,7 @@
     },
     "android": {
       "package": "com.got7.fooddiary",
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
@@ -41,7 +41,7 @@
     "extra": {
       "supabaseUrl": "YOUR_SUPABASE_URL",
       "supabaseAnonKey": "YOUR_SUPABASE_ANON_KEY",
-      "updateCheckUrl": "https://example.com/got7food-update.json",
+      "updateCheckUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/update.json",
       "eas": {
         "projectId": "dd02e899-2b0f-4b60-a8e2-d5123498dcd4"
       }

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "versionCode": 3,
-  "apkUrl": "./got7-food-diary-1.0.2.apk",
-  "notes": "优化首页搜索筛选布局，修复星级从高改低时变黑的问题。",
+  "version": "1.0.3",
+  "versionCode": 4,
+  "apkUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-1.0.3.apk",
+  "notes": "启用 App 内一键更新（国内直连 Netlify）；优化首页搜索筛选布局，修复星级从高改低时变黑。",
   "force": false
 }
