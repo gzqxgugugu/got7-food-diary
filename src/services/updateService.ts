@@ -94,14 +94,20 @@ export async function downloadAndInstallApk(
 
   onProgress?.(100);
 
-  // 把应用私有文件暴露成安装器可读的 content:// URI
-  const contentUri = await FileSystem.getContentUriAsync(result.uri);
+  try {
+    // 把应用私有文件暴露成安装器可读的 content:// URI
+    const contentUri = await FileSystem.getContentUriAsync(result.uri);
 
-  await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
-    data: contentUri,
-    flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
-    type: 'application/vnd.android.package-archive',
-  });
+    await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
+      data: contentUri,
+      flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
+      type: 'application/vnd.android.package-archive',
+    });
+  } catch {
+    // 系统安装器拉不起来时（最常见原因：没给本 App 开「允许安装未知应用」授权），
+    // 退回浏览器下载，保证用户至少能拿到安装包
+    await Linking.openURL(apkUrl);
+  }
 }
 
 // 清理已下载的安装包，避免长期占用用户存储空间
