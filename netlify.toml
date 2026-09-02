@@ -1,0 +1,25 @@
+# GOT7食记 —— Netlify 只用来分发 APK 和 update.json，不做网页构建。
+#
+# 重要：APK 本体（apk-dist/*.apk）已被 .gitignore 排除，不会进 Git。
+# 所以不要用「连接 GitHub 仓库自动部署」，那样线上只有 update.json、没有 APK。
+# 正确发布方式（二选一）：
+#   1) npm run deploy:apk      —— 命令行一键发布 apk-dist/（首次需 npx netlify login）
+#   2) 手动把 apk-dist/ 文件夹拖到 Netlify 控制台
+#
+# 下面两行是保险：万一误传了整个项目根目录，Netlify 也不会去跑 npm install。
+
+[build]
+  command = "echo 'GOT7食记：静态分发，无需构建'"
+  publish = "apk-dist"
+
+# APK 与版本配置都不缓存，发版后用户立刻能拉到最新包
+[[headers]]
+  for = "/*.apk"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/update.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/json; charset=utf-8"
