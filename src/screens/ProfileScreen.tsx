@@ -15,6 +15,7 @@ import { BirdMark, Got7Wordmark } from '../theme/Got7Logo';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
+import { useUpdate } from '../context/UpdateContext';
 import { getAccount, logout, Account } from '../services/authService';
 import { clearLocalDatabase } from '../database/database';
 import { clearAllImages } from '../services/imageService';
@@ -27,6 +28,7 @@ export function ProfileScreen() {
   const toast = useToast();
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
+  const { available, checking, checkNow, version } = useUpdate();
 
   const [account, setAccount] = useState<Account | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -128,6 +130,14 @@ export function ProfileScreen() {
         </View>
 
         <Group>
+          <Row
+            icon="sync"
+            label={
+              available ? `有新版本 v${available.version}` : checking ? '正在检查…' : '检查更新'
+            }
+            badge={!!available}
+            onPress={checkNow}
+          />
           <Row icon="settings" label="云端同步设置" onPress={() => nav.navigate('SyncSettings')} />
           <Row icon="export" label="导出全部记录 (CSV)" onPress={handleExport} />
           <Row icon="trash" label="清除本地缓存" danger onPress={() => setConfirmClear(true)} />
@@ -143,7 +153,7 @@ export function ProfileScreen() {
 
         <View style={styles.footer}>
           <Got7Wordmark size={18} color={colors.textSecondary} />
-          <Text style={styles.footerText}>个人美食记录工具 · v1.0.0</Text>
+          <Text style={styles.footerText}>个人美食记录工具 · v{version}</Text>
         </View>
       </ScrollView>
 
@@ -185,11 +195,13 @@ function Row({
   label,
   onPress,
   danger,
+  badge,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   danger?: boolean;
+  badge?: boolean;
 }) {
   return (
     <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.7}>
@@ -197,6 +209,7 @@ function Row({
         <Icon name={icon} size={18} color={danger ? colors.danger : colors.primary} />
       </View>
       <Text style={[styles.rowLabel, danger && styles.rowLabelDanger]}>{label}</Text>
+      {badge ? <View style={styles.dot} /> : null}
       <Icon name="chevron-left" size={18} color={colors.textSecondary} />
     </TouchableOpacity>
   );
@@ -230,6 +243,13 @@ const styles = StyleSheet.create({
   accountInfo: { flex: 1 },
   accountName: { fontSize: 17, fontWeight: '800', color: '#fff' },
   accountSub: { fontSize: 12.5, color: 'rgba(255,255,255,0.85)', marginTop: 3 },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.danger,
+    marginRight: 8,
+  },
   syncStatus: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -5,8 +5,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { ToastProvider } from './src/context/ToastContext';
 import { AppDataProvider } from './src/context/AppDataContext';
+import { UpdateProvider } from './src/context/UpdateContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { InAppUpdate } from './src/components/InAppUpdate';
 import { colors } from './src/theme/theme';
 
 export default function App() {
@@ -14,13 +14,14 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ToastProvider>
-          <AppDataProvider>
-            <NavigationContainer>
-              <StatusBar style="dark" backgroundColor={colors.background} />
-              <AppNavigator />
-            </NavigationContainer>
-            <InAppUpdate />
-          </AppDataProvider>
+          <UpdateProvider>
+            <AppDataProvider>
+              <NavigationContainer>
+                <StatusBar style="dark" backgroundColor={colors.background} />
+                <AppNavigator />
+              </NavigationContainer>
+            </AppDataProvider>
+          </UpdateProvider>
         </ToastProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
