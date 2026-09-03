@@ -1,7 +1,8 @@
 import React from 'react';
-import Svg, { Path, Circle, G, Ellipse } from 'react-native-svg';
+import Svg, { Path, Circle, Ellipse, G } from 'react-native-svg';
 
 // GOT7 主题简约圆润鸟宝宝（아기새）符号 —— 原创线条插画，非官方素材
+// 重绘版：更圆润可爱、线条更干净，增加腮红与高光提升辨识度。
 export function BirdMark({
   size = 28,
   color = '#7CB342',
@@ -9,42 +10,67 @@ export function BirdMark({
   size?: number;
   color?: string;
 }) {
+  const dark = '#3A4A2E'; // 瞳孔/描边深绿
+  const beak = '#F9A825'; // 喙橙黄
+  const blush = 'rgba(255,138,128,0.55)'; // 腮红
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-      {/* 头顶小羽毛 */}
+      {/* 头顶小羽毛（两簇，更俏皮） */}
+      <Path d="M27 9c-2-4-1-8 2-9 0 3 1 6 3 8-2 0-4 1-5 1z" fill={color} />
+      <Path d="M37 9c2-4 1-8-2-9 0 3-1 6-3 8 2 0 4 1 5 1z" fill={color} />
+
+      {/* 身体+头 合并轮廓（更饱满圆润） */}
       <Path
-        d="M32 6c-3 2-4 6-3 9 2-2 5-2 6-1 1-3-1-7-3-8z"
+        d="M32 7C18 7 9 19 9 34c0 14 10 23 23 23s23-9 23-23C55 19 46 7 32 7z"
         fill={color}
       />
-      {/* 身体+头 合并轮廓 */}
-      <Path
-        d="M12 42c0-12 9-22 20-22s20 10 20 22c0 9-7 14-20 14s-20-5-20-14z"
-        fill={color}
-      />
+
       {/* 肚皮高亮 */}
-      <Ellipse cx={32} cy={48} rx={12} ry={7} fill="rgba(255,255,255,0.25)" />
-      {/* 眼睛 */}
-      <Circle cx={25} cy={28} r={4.5} fill="#fff" />
-      <Circle cx={25} cy={28} r={2} fill={color} />
-      <Circle cx={39} cy={28} r={4.5} fill="#fff" />
-      <Circle cx={39} cy={28} r={2} fill={color} />
-      {/* 喙 */}
-      <Path d="M30 34l2 4 2-4h-4z" fill="#F9A825" />
-      {/* 翅膀 */}
+      <Ellipse cx={32} cy={43} rx={14} ry={12} fill="rgba(255,255,255,0.28)" />
+
+      {/* 翅膀（左右对称弧线） */}
       <Path
-        d="M14 40c2 5 8 8 18 8s16-3 18-8"
-        stroke="rgba(255,255,255,0.4)"
-        strokeWidth={2.5}
+        d="M13 36c-2 6 1 13 8 17"
+        stroke="rgba(255,255,255,0.45)"
+        strokeWidth={3}
         strokeLinecap="round"
         fill="none"
       />
+      <Path
+        d="M51 36c2 6-1 13-8 17"
+        stroke="rgba(255,255,255,0.45)"
+        strokeWidth={3}
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* 腮红 */}
+      <Circle cx={21} cy={38} r={3.4} fill={blush} />
+      <Circle cx={43} cy={38} r={3.4} fill={blush} />
+
+      {/* 眼睛（白底+深色瞳孔+高光，更灵动） */}
+      <Circle cx={25} cy={31} r={5.4} fill="#fff" />
+      <Circle cx={39} cy={31} r={5.4} fill="#fff" />
+      <Circle cx={26} cy={32} r={2.8} fill={dark} />
+      <Circle cx={40} cy={32} r={2.8} fill={dark} />
+      <Circle cx={27.2} cy={30.4} r={1.1} fill="#fff" />
+      <Circle cx={41.2} cy={30.4} r={1.1} fill="#fff" />
+
+      {/* 喙（圆润小三角） */}
+      <Path d="M29 37h6l-3 4.5z" fill={beak} />
+
       {/* 小脚 */}
-      <Path d="M26 56v5M38 56v5" stroke={color} strokeWidth={2.5} strokeLinecap="round" />
+      <Path
+        d="M26 57v5M38 57v5"
+        stroke={beak}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
 
-// 简化 GOT7 文字徽标（线条感）
+// 简化 GOT7 文字徽标（线条感），与 BirdMark 一致的圆角描边
 export function Got7Wordmark({
   size = 22,
   color = '#2E3D27',
