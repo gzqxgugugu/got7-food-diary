@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
-  "versionCode": 5,
-  "apkUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-1.0.4.apk",
-  "notes": "新版支持 App 内直接下载更新：点「立即更新」会显示下载进度，下完自动拉起安装，不用再跳浏览器、不用手动找安装包。",
+  "version": "1.0.5",
+  "versionCode": 6,
+  "apkUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-1.0.5.apk",
+  "notes": "本次修复部分图片显示异常（照片渲染成乱码），并更换全新鸟宝宝启动图标与 Logo。App 内点「立即更新」会显示下载进度，下完自动拉起安装器。",
   "force": false
 }
