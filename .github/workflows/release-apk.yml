@@ -1,0 +1,93 @@
+name: Release Android APK
+
+# 云端发版：EAS 构建 → 下载 APK → 生成 update.json → 部署 Netlify
+# 全部在 GitHub Actions 云端完成，本机不需要下载任何东西。
+# 触发方式：GitHub 仓库 → Actions → Release Android APK → Run workflow
+#          或本地 git tag v1.0.6 && git push origin v1.0.6
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: '本次更新的说明（展示给用户）'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 配置 EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 读取版本号
+        id: ver
+        run: |
+          echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+          echo "code=$(node -p "require('./app.json').expo.android.versionCode")" >> "$GITHUB_OUTPUT"
+
+      - name: EAS 构建 APK
+        run: eas build --platform android --profile preview --non-interactive --json --wait > build.json
+
+      - name: 下载 APK 到 apk-dist
+        run: |
+          URL=$(jq -r 'if type=="array" then .[0].artifacts.buildUrl else .artifacts.buildUrl end' build.json)
+          if [ -z "$URL" ] || [ "$URL" = "null" ]; then
+            echo "未取到 APK 下载地址"; cat build.json; exit 1
+          fi
+          echo "APK 地址: $URL"
+          mkdir -p apk-dist
+          curl -L --fail --retry 3 -o "apk-dist/got7-food-diary-${{ steps.ver.outputs.version }}.apk" "$URL"
+          ls -lh apk-dist/
+
+      - name: 生成 update.json
+        run: |
+          node -e "
+            const fs = require('fs');
+            const v = process.env.APP_VERSION;
+            const c = Number(process.env.APP_CODE);
+            const notes = process.env.NOTES || '';
+            let prev = { notes: '' };
+            try { prev = JSON.parse(fs.readFileSync('apk-dist/update.json', 'utf8')); } catch (e) {}
+            fs.writeFileSync('apk-dist/update.json', JSON.stringify({
+              version: v,
+              versionCode: c,
+              apkUrl: 'https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-' + v + '.apk',
+              notes: notes || prev.notes || '',
+              force: false
+            }, null, 2));
+            console.log(fs.readFileSync('apk-dist/update.json', 'utf8'));
+          "
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+          APP_CODE: ${{ steps.ver.outputs.code }}
+          NOTES: ${{ github.event.inputs.notes }}
+
+      - name: 部署到 Netlify
+        run: npx --yes netlify-cli deploy --prod --dir apk-dist --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+
+      - name: 验证线上文件
+        run: |
+          V=${{ steps.ver.outputs.version }}
+          echo "update.json:"; curl -sS "https://cosmic-syrniki-ae2ffd.netlify.app/update.json"
+          echo; echo "APK 头信息:"; curl -sSI "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-$V.apk" | grep -iE "^(HTTP|content-length|content-type)"
