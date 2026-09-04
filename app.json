@@ -2,7 +2,7 @@
   "expo": {
     "name": "GOT7食记",
     "slug": "got7-food-diary",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "scheme": "got7food",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "com.got7.fooddiary",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "用于选择美食照片记录",
@@ -25,7 +25,7 @@
     },
     "android": {
       "package": "com.got7.fooddiary",
-      "versionCode": 5,
+      "versionCode": 6,
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
