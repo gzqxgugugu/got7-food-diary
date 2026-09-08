@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PieChart } from 'react-native-chart-kit';
+import Svg, { Circle, G } from 'react-native-svg';
 import { colors, radius, ratingMeta, categoryColors } from '../theme/theme';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Chip } from '../components/CategoryChips';
@@ -38,7 +38,6 @@ export function StatsScreen() {
       name,
       population,
       color: categoryColors[i % categoryColors.length],
-      legend: `${name} ${population}`,
     }));
   }, [records]);
 
@@ -66,7 +65,9 @@ export function StatsScreen() {
     return arr.slice(0, 30);
   }, [records, activeCat, catMode]);
 
-  const pieWidth = width - 28;
+  // 屏宽 - 页面左右 padding 28 - 卡片左右 padding 28 - 卡片边框 2
+  const pieWidth = width - 58;
+  const pieSize = Math.min(pieWidth, 230);
 
   return (
     <View style={styles.screen}>
@@ -105,21 +106,20 @@ export function StatsScreen() {
               <Text style={styles.chartEmpty}>还没有分类数据</Text>
             ) : (
               <>
-                <PieChart
-                  data={catData as any}
-                  width={pieWidth}
-                  height={180}
-                  chartConfig={chartConfig}
-                  accessor="population"
-                  backgroundColor="transparent"
-                  paddingLeft={String(pieWidth / 2 - 50)}
-                  absolute
-                />
+                <View style={styles.pieWrap}>
+                  <CategoryPie data={catData} size={pieSize} />
+                  <View style={styles.pieCenter} pointerEvents="none">
+                    <Text style={styles.pieCenterNum}>{records.length}</Text>
+                    <Text style={styles.pieCenterLabel}>份美食</Text>
+                  </View>
+                </View>
                 <View style={styles.legend}>
                   {catData.map((d) => (
                     <View key={d.name} style={styles.legendItem}>
                       <View style={[styles.legendDot, { backgroundColor: d.color }]} />
-                      <Text style={styles.legendText}>{d.legend}</Text>
+                      <Text style={styles.legendText}>
+                        {d.name} {d.population}
+                      </Text>
                     </View>
                   ))}
                 </View>
@@ -167,6 +167,61 @@ export function StatsScreen() {
   );
 }
 
+// 自绘环形占比图：单分类时画整圆，多分类用 stroke-dasharray 分段，
+// 不依赖 chart-kit，避免宽度溢出与图例重复渲染的问题。
+function CategoryPie({
+  data,
+  size,
+}: {
+  data: { name: string; population: number; color: string }[];
+  size: number;
+}) {
+  const total = data.reduce((s, d) => s + d.population, 0);
+  if (total <= 0 || data.length === 0) return null;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = size / 2 - 14;
+  const circ = 2 * Math.PI * r;
+  const stroke = Math.round(size * 0.17);
+  // 单分类：整圆即可，无需分段
+  if (data.length === 1) {
+    return (
+      <Svg width={size} height={size}>
+        <Circle cx={cx} cy={cy} r={r} stroke={data[0].color} strokeWidth={stroke} fill="none" />
+      </Svg>
+    );
+  }
+  const gap = 2; // 扇区间留 2px 缝隙，视觉更清晰
+  let acc = 0;
+  return (
+    <Svg width={size} height={size}>
+      {/* 旋转 -90° 让分段从 12 点方向开始，顺时针排列 */}
+      <G rotation={-90} originX={cx} originY={cy}>
+        {data.map((d) => {
+          const len = (d.population / total) * circ;
+          const seg = Math.max(len - gap, 1);
+          const node = (
+            <Circle
+              key={d.name}
+              cx={cx}
+              cy={cy}
+              r={r}
+              stroke={d.color}
+              strokeWidth={stroke}
+              fill="none"
+              strokeDasharray={`${seg} ${circ - seg}`}
+              strokeDashoffset={-acc}
+              strokeLinecap="butt"
+            />
+          );
+          acc += len;
+          return node;
+        })}
+      </G>
+    </Svg>
+  );
+}
+
 function Toggle({
   active,
   label,
@@ -211,14 +266,6 @@ function RankList({ items, mode }: { items: FoodRecord[]; mode: RankMode }) {
   );
 }
 
-const chartConfig = {
-  backgroundGradientFrom: '#fff',
-  backgroundGradientTo: '#fff',
-  color: (opacity = 1) => `rgba(46,61,39,${opacity})`,
-  labelColor: (opacity = 1) => `rgba(46,61,39,${opacity})`,
-  decimalPlaces: 0,
-};
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
@@ -256,6 +303,14 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   chartEmpty: { textAlign: 'center', color: colors.textSecondary, paddingVertical: 30 },
+  pieWrap: { alignItems: 'center', justifyContent: 'center' },
+  pieCenter: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pieCenterNum: { fontSize: 26, fontWeight: '800', color: colors.text },
+  pieCenterLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '46%' },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
