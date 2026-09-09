@@ -11,6 +11,8 @@ export interface AppUpdateInfo {
   version: string;
   versionCode: number;
   apkUrl: string;
+  // 下载落地页：App 内安装失败时打开它兜底（对齐 got小灶 的 page 字段）
+  page?: string;
   notes?: string;
   force?: boolean;
 }
@@ -43,6 +45,7 @@ export async function checkAppUpdate(checkUrl?: string): Promise<AppUpdateInfo |
       version: data.version || String(remoteCode),
       versionCode: remoteCode,
       apkUrl: data.apkUrl || '',
+      page: data.page || '',
       notes: data.notes || '',
       force: !!data.force,
     };
@@ -59,7 +62,8 @@ export function openUpdateUrl(apkUrl: string) {
 // Android：在 App 内下载 APK 到本地私有目录，下载完成后直接调起系统安装器
 export async function downloadAndInstallApk(
   apkUrl: string,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  pageUrl?: string
 ): Promise<void> {
   if (!apkUrl) throw new Error('下载地址为空');
 
@@ -105,8 +109,8 @@ export async function downloadAndInstallApk(
     });
   } catch {
     // 系统安装器拉不起来时（最常见原因：没给本 App 开「允许安装未知应用」授权），
-    // 退回浏览器下载，保证用户至少能拿到安装包
-    await Linking.openURL(apkUrl);
+    // 优先打开下载落地页（有版本说明和引导），没有落地页才直接开 APK 直链
+    await Linking.openURL(pageUrl || apkUrl);
   }
 }
 

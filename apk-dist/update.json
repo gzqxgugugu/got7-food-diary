@@ -1,7 +1,8 @@
 {
-  "version": "1.0.5",
-  "versionCode": 6,
-  "apkUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-1.0.5.apk",
-  "notes": "本次修复部分图片显示异常（照片渲染成乱码），并更换全新鸟宝宝启动图标与 Logo。App 内点「立即更新」会显示下载进度，下完自动拉起安装器。",
+  "version": "1.0.6",
+  "versionCode": 7,
+  "apkUrl": "https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-1.0.6.apk",
+  "page": "https://cosmic-syrniki-ae2ffd.netlify.app/",
+  "notes": "修复分类占比图显示异常；新增下载落地页，安装失败时自动打开网页兜底。",
   "force": false
 }

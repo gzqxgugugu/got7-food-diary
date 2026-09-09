@@ -38,7 +38,7 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
     setDownloading(true);
     setProgress(0);
     try {
-      await downloadAndInstallApk(info.apkUrl, setProgress);
+      await downloadAndInstallApk(info.apkUrl, setProgress, info.page);
       setDownloading(false);
     } catch (e: any) {
       setDownloading(false);

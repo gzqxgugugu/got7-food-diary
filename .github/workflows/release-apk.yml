@@ -73,6 +73,7 @@ jobs:
               version: v,
               versionCode: c,
               apkUrl: 'https://cosmic-syrniki-ae2ffd.netlify.app/got7-food-diary-' + v + '.apk',
+              page: 'https://cosmic-syrniki-ae2ffd.netlify.app/',
               notes: notes || prev.notes || '',
               force: false
             }, null, 2));
